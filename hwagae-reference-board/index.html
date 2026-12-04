@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화개장터 레퍼런스 보드</title>
+<style>
+:root{
+  --black:#000;--ink:#1f1f1f;--sub:#5d5d5d;--mute:#8a8a8a;--line:#e4e4e4;--soft:#f4f4f4;--tag:#f0f0f0;--tagInk:#6a6a6a;--accent:#ff4800;
+  --font:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --pad:clamp(16px,4vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);color:var(--black);background:#fff;font-size:14px;line-height:1.5;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:disabled{cursor:default;opacity:.35}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--black);background:#fff;color:var(--black)}
+.btn.black{background:var(--black);color:#fff}
+.btn.black:hover{background:var(--ink)}
+.btn.sm{height:34px;padding:0 14px;font-size:13px}
+.btn.wide{width:100%;height:52px;font-size:15px}
+.link{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.link.danger{color:var(--accent)}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 var(--pad)}
+.logo{font-size:18px;font-weight:800;letter-spacing:0.02em;white-space:nowrap}
+.logo small{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:0.08em;margin-left:8px}
+.bar-r{display:flex;align-items:center;gap:16px}
+#total{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs{display:flex;align-items:flex-end;gap:24px;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;height:44px;font-size:15px;font-weight:500;color:var(--mute);white-space:nowrap}
+.tab b{font-weight:500;font-size:12px;margin-left:3px}
+.tab[aria-selected="true"]{color:var(--black);font-weight:700}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--black)}
+.search{margin-left:auto;flex:none;display:flex;align-items:center;height:44px}
+.search input{width:180px;border:0;border-bottom:1px solid var(--black);padding:6px 0;font-size:13px;background:none;outline:none}
+.search input::placeholder{color:var(--mute)}
+
+/* 머리말 */
+.hero{padding:56px var(--pad) 40px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:0.08em;color:var(--mute)}
+.hero h1{font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-0.035em;line-height:1.1;margin:12px 0 16px}
+.hero p{max-width:680px;font-size:15px;color:var(--sub)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.brief{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--black);margin:0 var(--pad)}
+.brief div{padding:20px 20px 24px 0}
+.brief div+div{padding-left:20px;border-left:1px solid var(--line)}
+.brief h3{font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+.brief h3 span{color:var(--accent)}
+.brief ul{list-style:none;margin-top:10px;font-size:13px;color:var(--sub)}
+.brief li{padding:2px 0}
+.brief li::before{content:"— ";color:var(--mute)}
+
+/* 섹션 · 그리드 */
+main{padding:0 var(--pad) 80px}
+.sec{padding-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--black);margin-bottom:24px}
+.sec-head h2{font-size:24px;font-weight:800;letter-spacing:-0.03em}
+.sec-head .c{font-size:14px;font-weight:700;color:var(--accent)}
+.sec-head p{margin-left:auto;font-size:13px;color:var(--sub);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px 12px}
+.card{display:flex;flex-direction:column;align-self:start;width:100%;text-align:left}
+.thumb{position:relative;aspect-ratio:1/1;background:var(--soft);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.card:hover .thumb img{transform:scale(1.03)}
+.no{position:absolute;left:0;top:0;background:#fff;font-size:11px;font-weight:700;padding:3px 7px}
+.mine{position:absolute;right:0;top:0;background:var(--black);color:#fff;font-size:10px;font-weight:700;padding:3px 6px}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px;color:var(--mute);font-weight:500}
+.meta span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name{margin-top:4px;font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-0.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.why{margin-top:6px;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.plan{margin-top:10px;font-size:12px;font-weight:600;color:var(--ink)}
+.plan::before{content:"기획서 → ";color:var(--mute);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.tags span{font-size:11px;font-weight:500;color:var(--tagInk);background:var(--tag);border-radius:2px;padding:2px 6px}
+.empty{padding:56px 0;text-align:center;color:var(--sub)}
+.empty .btn{margin-top:16px}
+
+/* 오른쪽 패널 (상세 · 올리기) */
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(520px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;background:#fff;color:var(--black)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.d-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
+.d-bar .nav{display:flex;gap:4px}
+.d-bar .nav button{height:36px;min-width:36px;padding:0 8px;font-size:13px;font-weight:600}
+.d-bar h2{font-size:16px;font-weight:800}
+.x{font-size:24px;font-weight:400;width:36px;height:36px}
+.d-img{background:var(--soft);display:flex;justify-content:center;padding:28px 20px}
+.d-img img{width:240px;max-width:100%;max-height:60vh;object-fit:contain;height:auto;display:block}
+.d-img.big img{width:auto;max-width:100%}
+.d-body{padding:24px 20px 40px}
+.d-body h2{font-size:22px;font-weight:800;letter-spacing:-0.03em;line-height:1.3;margin-top:6px}
+.d-edit{display:flex;gap:16px;margin-top:12px}
+.blk{padding:20px 0;border-bottom:1px solid var(--line)}
+.blk h4{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:0.04em;margin-bottom:8px}
+.blk p{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.blk ol{padding-left:18px;font-size:14px}
+.blk ol li{padding:2px 0}
+.src{font-size:13px;color:var(--sub)}
+.go{margin-top:24px}
+
+/* 올리기 폼 */
+.f-body{padding:20px 20px 40px}
+.f-step{padding:20px 0;border-bottom:1px solid var(--line)}
+.f-step:first-child{padding-top:0}
+.f-label{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:700;margin-bottom:10px}
+.f-label i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--black);padding:1px 6px}
+.f-label small{margin-left:auto;font-size:12px;font-weight:500;color:var(--mute)}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:1/1;max-width:280px;border:1px dashed #b5b5b5;background:var(--soft);text-align:center;padding:16px;color:var(--sub);font-size:13px}
+.drop b{color:var(--black);font-size:14px}
+.drop kbd{font-family:inherit;font-size:12px;font-weight:700;border:1px solid #c9c9c9;background:#fff;padding:0 5px}
+.drop.on{border-color:var(--black);border-style:solid;background:#fff}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop.has{border-style:solid;border-color:var(--line)}
+.drop-acts{display:flex;gap:12px;margin-top:10px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats label{position:relative}
+.cats input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.cats span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--sub)}
+.cats input:checked+span{background:var(--black);border-color:var(--black);color:#fff}
+.cats input:focus-visible+span{outline:2px solid var(--black);outline-offset:2px}
+.field{width:100%;height:44px;border:0;border-bottom:1px solid var(--black);padding:0;font-size:15px;background:none;outline:none;border-radius:0}
+.field::placeholder{color:var(--mute)}
+.f-help{margin-top:6px;font-size:12px;color:var(--mute)}
+.f-err{margin-top:12px;font-size:13px;font-weight:600;color:var(--accent);min-height:1em}
+.f-foot{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 20px;background:#fff;border-top:1px solid var(--line)}
+.f-foot .btn{flex:1;height:48px}
+.f-del{padding:20px 0 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:12px 18px;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.notice{margin:16px var(--pad) 0;padding:10px 14px;background:var(--soft);font-size:13px;color:var(--sub)}
+
+footer{border-top:1px solid var(--line);padding:24px var(--pad) 48px;font-size:12px;color:var(--mute)}
+footer p+p{margin-top:4px}
+
+@media (max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1024px){.brief{grid-template-columns:repeat(2,1fr)}.brief div:nth-child(3){border-left:0;padding-left:0}.brief div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 8px}
+  .brief{grid-template-columns:1fr}.brief div{border-left:0!important;padding-left:0!important}.brief div+div{border-top:1px solid var(--line)}
+  .sec-head{flex-wrap:wrap}.sec-head p{margin-left:0;text-align:left;width:100%}
+  .why{-webkit-line-clamp:3}.tags{display:none}
+  .search input{width:120px}
+  #total{display:none}
+  .logo small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.thumb img{transition:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <span class="logo">HWAGAE MARKET<small>REFERENCE</small></span>
+    <div class="bar-r"><span class="num" id="total"></span><button type="button" class="btn black sm" id="add" hidden>+ 레퍼런스 올리기</button></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="카테고리" id="tabs"></nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">화개장터(가칭) · 디자인 레퍼런스 · 2026.12</p>
+  <h1>꽃 나오는 날을 놓치지 않게,<br>화개장터 레퍼런스</h1>
+  <p>기획서 · 소개서 · 인터뷰지 · 장표를 읽고 고른 레퍼런스예요. 카드마다 고른 이유와 기획서의 어느 화면에 쓰는지 적어 두었어요. 스크린샷을 찍어 이 페이지에 붙여 넣으면(Ctrl+V · ⌘V) 바로 새 레퍼런스로 올릴 수 있어요.</p>
+  <div class="acts">
+    <a class="btn black" href="https://kr.pinterest.com/gaemin647/%ED%99%94%EA%B0%9C%EC%9E%A5%ED%84%B0-%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4/" target="_blank" rel="noopener noreferrer">핀터레스트 보드에서 모아 보기 ↗</a>
+  </div>
+</section>
+
+<div class="brief" id="brief"></div>
+<p class="notice" id="notice" hidden></p>
+
+<main id="main"></main>
+
+<footer>
+  <p>썸네일은 2026-12-04 핀터레스트에서 캡처했어요. 저작권은 각 작가에게 있고, 팀 안에서 참고용으로만 써요.</p>
+  <p>고른 기준: AI로 만든 이미지, AI 이미지 사이트, 템플릿 판매 사이트(Canva 등), 비핸스(Behance)에서 온 핀은 넣지 않았어요.</p>
+  <p>직접 올린 레퍼런스와 수정한 내용은 이 보드를 함께 쓰는 사람 모두에게 보여요.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="d-title">
+  <div class="d-bar"><div class="nav"><button type="button" id="prev" aria-label="이전 레퍼런스">‹ 이전</button><button type="button" id="next" aria-label="다음 레퍼런스">다음 ›</button></div><button type="button" class="x" data-close="dlg" aria-label="닫기">×</button></div>
+  <div id="d-content"></div>
+</dialog>
+
+<dialog id="form" aria-labelledby="f-title">
+  <form id="f" novalidate>
+    <div class="d-bar"><h2 id="f-title">레퍼런스 올리기</h2><button type="button" class="x" data-close="form" aria-label="닫기">×</button></div>
+    <div class="f-body">
+      <div class="f-step">
+        <p class="f-label"><i>1</i>사진<small>필수</small></p>
+        <button type="button" class="drop" id="drop" aria-describedby="drop-help">
+          <b>여기에 사진을 붙여 넣으세요</b>
+          <span>스크린샷 후 <kbd>Ctrl</kbd>+<kbd>V</kbd> · <kbd>⌘</kbd>+<kbd>V</kbd></span>
+          <span>끌어다 놓거나, 눌러서 파일 고르기</span>
+        </button>
+        <input type="file" id="file" accept="image/*" class="sr" tabindex="-1">
+        <div class="drop-acts" id="drop-acts" hidden><button type="button" class="link" id="re-pick">다른 사진 고르기</button></div>
+        <p class="f-help" id="drop-help">카드에는 가운데를 정사각형으로 잘라 보여 줘요.</p>
+      </div>
+      <div class="f-step">
+        <p class="f-label" id="cat-l"><i>2</i>카테고리<small>필수</small></p>
+        <div class="cats" role="radiogroup" aria-labelledby="cat-l" id="f-cats"></div>
+      </div>
+      <div class="f-step">
+        <label class="f-label" for="f-why"><i>3</i>뽑은 이유 (한 줄)<small id="why-n">0/90</small></label>
+        <input class="field" id="f-why" maxlength="90" autocomplete="off" placeholder="예: 찬 시간을 흐리게 남겨 둬서 시간 칩 화면에 그대로 쓸 수 있어요.">
+        <p class="f-help">"예뻐서" 말고, 화개장터 어디에 쓸 수 있는지 한 문장으로 적어 주세요.</p>
+      </div>
+      <div class="f-step">
+        <label class="f-label" for="f-src"><i>4</i>출처<small>필수</small></label>
+        <input class="field" id="f-src" maxlength="120" autocomplete="off" placeholder="예: Pinterest @작성자 · 29CM 앱 · 직접 촬영">
+        <label class="sr" for="f-url">원본 링크</label>
+        <input class="field" id="f-url" type="url" maxlength="500" autocomplete="off" placeholder="원본 링크 https://… (선택)" style="margin-top:8px">
+      </div>
+      <div class="f-step">
+        <label class="f-label" for="f-name">이름<small>선택</small></label>
+        <input class="field" id="f-name" maxlength="60" autocomplete="off" placeholder="예: 시간 칩 예약 화면">
+        <p class="f-help">비워 두면 출처가 제목으로 보여요.</p>
+      </div>
+      <p class="f-err" id="f-err" role="alert"></p>
+      <div class="f-del" id="f-del" hidden><button type="button" class="link danger" id="del">이 레퍼런스 삭제</button></div>
+    </div>
+    <div class="f-foot"><button type="button" class="btn" data-close="form">취소</button><button type="submit" class="btn black" id="save">올리기</button></div>
+  </form>
+</dialog>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script>
+const STATIC=[{"id": "ui-01", "cat": "ui", "name": "Create a Bouquet · 꽃다발 고르기 앱", "why": "옵션을 한 줄씩 쌓고 가격과 버튼을 아래에 고정해서, 구해요 요청서를 짧게 만드는 데 그대로 쓸 수 있어요.", "take": ["옵션을 한 줄씩 쌓는 목록", "가격과 주 버튼은 아래에 고정"], "plan": "HM-02 상품 상세 · 구해요 요청서", "tags": ["상세", "옵션", "하단 버튼"], "url": "https://www.pinterest.com/pin/449445237836520580/", "dom": "", "user": "onyekvchi"}, {"id": "ui-02", "cat": "ui", "name": "Sunny Tulips · 꽃 마켓 상세 화면", "why": "사진이 화면 절반이고 검정 버튼이 하나뿐이라, 기획서의 \"화면마다 주 버튼 하나\" 규칙을 가장 잘 보여 줘요.", "take": ["사진 50%, 글은 짧게", "검정 주 버튼 하나"], "plan": "HM-02 상품 상세 · 하단 고정 버튼", "tags": ["상세", "흑백 버튼"], "url": "https://www.pinterest.com/pin/782219029075174213/", "dom": "ronasit.com", "user": "ux_ronasit"}, {"id": "ui-03", "cat": "ui", "name": "Aveline · 꽃 커머스 홈", "why": "카테고리를 동그란 사진 칩으로 보여 줘서, 선물·졸업·어버이날 같은 용도 분류를 만들 때 참고하기 좋아요.", "take": ["용도 분류를 동그란 사진 칩으로", "할인 숫자는 크게"], "plan": "HM-01 오늘의 꽃 · 용도 칩, 가격 내림", "tags": ["홈", "카테고리 칩"], "url": "https://www.pinterest.com/pin/1093882197028612996/", "dom": "", "user": "maple_frame_"}, {"id": "ui-04", "cat": "ui", "name": "Fall in Love · 다발 구성 보여 주기", "why": "다발에 든 꽃 구성을 작은 사진 목록으로 보여 줘서, 구성이 매번 다른 실습 꽃을 설명하기 좋아요.", "take": ["꽃 구성을 작은 사진 목록으로", "수량 대신 \"3개 중 1개 남음\""], "plan": "HM-02 상품 상세 · 남은 수량", "tags": ["상세", "구성"], "url": "https://www.pinterest.com/pin/316870523784751717/", "dom": "instagram.com", "user": "yankaliyu"}, {"id": "ui-05", "cat": "ui", "name": "About Flowers · 와이어프레임에서 디자인까지", "why": "간판 사진·와이어프레임·완성 화면을 한 장에 놓아서, 1학년 팀이 작업 과정을 발표할 때 본보기가 돼요.", "take": ["와이어 → 완성 화면을 나란히", "과정을 한 장에 정리"], "plan": "발표 장표 구성", "tags": ["와이어프레임", "발표"], "url": "https://www.pinterest.com/pin/788974428514976054/", "dom": "", "user": "karnatia_dsgn"}, {"id": "ui-06", "cat": "ui", "name": "When's your trip · 흑백 달력", "why": "검정 원과 취소선만으로 날짜를 표시해서, 29CM 톤의 \"꽃 나오는 날\" 달력에 바로 쓸 수 있어요.", "take": ["선택은 검정 원", "지난 날은 취소선"], "plan": "HM-03 꽃 나오는 날", "tags": ["달력", "흑백"], "url": "https://www.pinterest.com/pin/177188566598518286/", "dom": "", "user": "RagtagLondon"}, {"id": "ui-07", "cat": "ui", "name": "Tonomo · 2주 날짜 격자 + 시간 슬롯", "why": "한 달이 아닌 2주 격자 아래에 시간 슬롯을 둔 구조가 기획서의 \"2주 띠 + 시간 칩\"과 같아요.", "take": ["2주만 보여 주는 날짜 격자", "시간 슬롯 2열"], "plan": "HM-03 꽃 나오는 날 · HM-02 시간 칩", "tags": ["달력", "2주"], "url": "https://www.pinterest.com/pin/1099793171537554418/", "dom": "flatstudio.co", "user": "Flatstudio_co"}, {"id": "ui-08", "cat": "ui", "name": "Status Badge · 상태 배지 세트", "why": "상태를 아이콘과 글자가 함께 든 배지로 정리해서, 판매중부터 받음까지 상태 6개를 한 장에 만들 때 쓸 수 있어요.", "take": ["아이콘 + 글자 배지", "상태를 한 장에 모아 정리"], "plan": "UI 규칙 · 상태 배지 6개", "tags": ["배지", "상태"], "url": "https://www.pinterest.com/pin/1137229343444632066/", "dom": "payhip.com", "user": "logiclayouutt"}, {"id": "ui-09", "cat": "ui", "name": "Approved · Verifying · Rejected 배지", "why": "상태마다 아이콘 모양도 달라서 \"글자가 먼저, 색은 보조\"라는 기획서 배지 규칙을 지키기 좋아요.", "take": ["상태마다 다른 아이콘 모양", "연한 배경 + 진한 글자"], "plan": "UI 규칙 · 글자가 먼저", "tags": ["배지", "접근성"], "url": "https://www.pinterest.com/pin/583568064247072077/", "dom": "", "user": "kecypacy"}, {"id": "ui-10", "cat": "ui", "name": "잠금 화면 알림 · \"Your category is heating up\"", "why": "잠금 화면 알림이 제목 한 줄과 설명 두 줄로 끝나서, \"꽃 올라왔어요\" 알림 문구 길이의 기준이 돼요.", "take": ["알림은 제목 1줄 + 설명 2줄", "무엇이 바뀌었는지 먼저"], "plan": "꽃 올라왔어요 알림", "tags": ["알림", "푸시"], "url": "https://www.pinterest.com/pin/636063147420985782/", "dom": "tryorbt.com", "user": "dan3jpg"}, {"id": "ui-11", "cat": "ui", "name": "Scoop · 알림 권한을 묻기 전 설명 화면", "why": "알림을 켜 달라고 하기 전에 이유를 먼저 보여 줘서, \"이 날 알림 받기\"를 누른 순간 띄울 화면으로 딱 맞아요.", "take": ["권한 요청 전 이유 한 화면", "버튼 문구는 하는 일 그대로"], "plan": "이 날 알림 받기 · iPhone 안내 시트", "tags": ["알림", "권한"], "url": "https://www.pinterest.com/pin/578853358386855923/", "dom": "", "user": "drizlad"}, {"id": "ui-12", "cat": "ui", "name": "Drop scheduling · 발매 예고 달력", "why": "판매 시작을 달력과 카드로 미리 알려서, 꽃 나오는 날 예고 화면(드롭 알림 트렌드)을 그대로 보여 줘요.", "take": ["판매 시작을 카드로 예고", "어두운 달력 + 밝은 선택"], "plan": "HM-03 꽃 나오는 날 · 예고 카드", "tags": ["드롭", "예고"], "url": "https://www.pinterest.com/pin/52987733111460223/", "dom": "", "user": "nikventura"}, {"id": "ui-13", "cat": "ui", "name": "How to design bottom sheets", "why": "바텀시트의 높이·손잡이·버튼 위치를 정리한 가이드라서, 로그인·필터·신고 시트 규칙을 정할 근거가 돼요.", "take": ["시트 높이와 손잡이", "버튼은 시트 아래쪽에"], "plan": "UI 규칙 · 바텀시트", "tags": ["바텀시트", "가이드"], "url": "https://www.pinterest.com/pin/1083678729123723641/", "dom": "instagram.com", "user": "usevisuals"}, {"id": "ui-14", "cat": "ui", "name": "Make dismissal obvious · 시트 닫기 규칙", "why": "시트를 닫는 세 가지 방법을 보여 줘서, 로그인 시트에 사용자가 갇히지 않게 하는 기준이 돼요.", "take": ["닫는 방법 세 가지", "닫기 버튼은 늘 보이게"], "plan": "로그인 시트 · 확인 시트", "tags": ["바텀시트", "닫기"], "url": "https://www.pinterest.com/pin/600315825378182125/", "dom": "instagram.com", "user": "hekkapoo"}, {"id": "ui-15", "cat": "ui", "name": "이용 가이드 · 한국어 단계 안내 시트", "why": "한국어 해요체로 이용 순서를 번호 카드로 넘겨 보여 줘서, 처음 쓰는 사람에게 약속 흐름을 안내할 때 쓰기 좋아요.", "take": ["번호 단계 카드를 옆으로 넘기기", "짧은 해요체 문구"], "plan": "처음 쓰는 사람 안내", "tags": ["바텀시트", "온보딩", "한국어"], "url": "https://www.pinterest.com/pin/460915343136451922/", "dom": "", "user": "youjineun"}, {"id": "ui-16", "cat": "ui", "name": "Why pass on this one? · 이유를 칩으로 고르는 시트", "why": "거절 이유를 칩으로 고르게 해서, 판매자가 갠톡 없이 버튼으로 답하는 흐름에 그대로 쓸 수 있어요.", "take": ["거절 이유는 칩으로", "취소/확인 버튼 두 개"], "plan": "판매자 버튼으로 답하기", "tags": ["바텀시트", "칩"], "url": "https://www.pinterest.com/pin/1123648175817702651/", "dom": "gonuova.com", "user": "gonuovastudio"}, {"id": "ui-17", "cat": "ui", "name": "NFTYPE · 번호 + BUY / SOLD 목록", "why": "번호마다 BUY 버튼을 두고 팔린 것만 SOLD로 뒤집어서, 단톡의 \"12345 판완\"을 화면으로 옮긴 모습과 가장 가까워요.", "take": ["번호마다 상태 버튼", "팔린 것만 반전"], "plan": "HM-01 오늘의 꽃 · 번호 상품", "tags": ["번호", "판완", "흑백"], "url": "https://www.pinterest.com/pin/251920172897316849/", "dom": "", "user": "adamharrispin"}, {"id": "ui-18", "cat": "ui", "name": "Fashion shopping app · 흑백 장바구니", "why": "흰 바탕·가는 글씨·검정 버튼만 써서 29CM와 가장 비슷한 톤의 목록 화면이에요.", "take": ["흑백 + 가는 글씨", "목록 사진은 작게"], "plan": "내 약속 · 찜 목록", "tags": ["흑백", "목록"], "url": "https://www.pinterest.com/pin/220957925465328514/", "dom": "payhip.com", "user": "own_kits_apps"}, {"id": "ui-19", "cat": "ui", "name": "WAKE UP COFFEE · 큰 두 갈래 타일", "why": "첫 화면을 큰 타일 두 개로 나눠서, 화개장터의 \"꽃 사기 / 꽃 팔기\" 갈림길을 단순하게 만들 수 있어요.", "take": ["첫 화면은 큰 타일 두 개", "흑백 아이콘"], "plan": "첫 화면 · 사기/팔기 나누기", "tags": ["홈", "타일", "흑백"], "url": "https://www.pinterest.com/pin/686869380694730400/", "dom": "", "user": "gandhi2583"}, {"id": "brand-01", "cat": "brand", "name": "TRiC · 큰 글자와 꽃 도형", "why": "흰 바탕에 큰 검정 글자와 빨간 꽃 하나만 써서, 흑백 + 포인트 색 하나라는 29CM 규칙과 같아요.", "take": ["큰 글자 + 꽃 도형 하나", "흑백 + 빨강 하나"], "plan": "포스터 · 첫 화면 배너", "tags": ["타이포", "흑백"], "url": "https://www.pinterest.com/pin/520306563219905870/", "dom": "the-brandidentity.com", "user": "eugeneheard"}, {"id": "brand-02", "cat": "brand", "name": "Studio Flora · 손글씨 로고", "why": "흐린 꽃 사진 위에 얇은 손글씨만 얹어서, 크리스마스 픽업 카드처럼 특별한 날 굿즈에 어울려요.", "take": ["흐린 사진 + 얇은 손글씨", "여백 많이"], "plan": "크리스마스 픽업 카드", "tags": ["손글씨", "로고"], "url": "https://www.pinterest.com/pin/693695148901785933/", "dom": "instagram.com", "user": "quidditydesignco"}, {"id": "brand-03", "cat": "brand", "name": "Opóe · 24시간 편의점 브랜드", "why": "굵은 글자와 빨간 픽토그램으로 \"늘 열려 있는 가게\"를 표현해서, 친근한 장터 브랜드 성격을 잡는 데 참고돼요.", "take": ["굵은 산세리프 로고", "빨간 픽토그램"], "plan": "브랜드 성격", "tags": ["타이포", "픽토그램"], "url": "https://www.pinterest.com/pin/827747606552994192/", "dom": "", "user": "Esthersw22e2"}, {"id": "brand-04", "cat": "brand", "name": "Sunday Farmers' Market · 장터 포스터", "why": "포스터에서 날짜와 시간이 가장 커서, \"언제 나오나\"가 핵심인 꽃 나오는 날 공지 포스터의 본보기예요.", "take": ["날짜와 시간이 주인공", "회색 + 연두"], "plan": "꽃 나오는 날 포스터", "tags": ["포스터", "장터"], "url": "https://www.pinterest.com/pin/719661215503882169/", "dom": "cosmos.so", "user": "zzoeegirard"}, {"id": "brand-05", "cat": "brand", "name": "F2N Market · 가판대 지붕 로고", "why": "가판대 차양 모양을 로고로 만들어서, \"장터\"를 한눈에 알아보는 상징으로 쓸 수 있어요.", "take": ["가판대 차양 모양", "로고 작도 가이드"], "plan": "로고 아이디어 · 장터", "tags": ["로고", "장터"], "url": "https://www.pinterest.com/pin/420805158932078060/", "dom": "", "user": "chenhanyi927"}, {"id": "brand-06", "cat": "brand", "name": "Florentine Christmas Market · 단순한 시즌 포스터", "why": "기호 몇 개만으로 크리스마스 마켓을 표현해서, 12/21 크리스마스 픽업 공지를 과하지 않게 만들 수 있어요.", "take": ["기호 몇 개로 시즌 표현", "날짜·시간은 작게 정리"], "plan": "크리스마스 픽업 공지", "tags": ["포스터", "시즌"], "url": "https://www.pinterest.com/pin/502362533457119350/", "dom": "instagram.com", "user": "florentinekitchenknives"}, {"id": "brand-07", "cat": "brand", "name": "bloom · 꽃 가게 세로 간판", "why": "간판의 o를 꽃으로 바꿔서, 조형관 앞 같은 픽업 장소 표지판 아이디어로 이어져요.", "take": ["o를 꽃으로", "세로 간판"], "plan": "픽업 장소 표지판", "tags": ["사인", "로고"], "url": "https://www.pinterest.com/pin/611293349468502796/", "dom": "", "user": "sofi_lippova"}, {"id": "brand-08", "cat": "brand", "name": "ASHA · 꽃잎 안에 글자", "why": "꽃잎마다 글자를 하나씩 넣어서, \"화·개·장·터\" 네 글자를 꽃잎에 담는 로고 아이디어가 바로 나와요.", "take": ["꽃잎마다 글자 하나", "굵은 손그림 선"], "plan": "로고 아이디어 · 네 글자", "tags": ["로고", "흑백"], "url": "https://www.pinterest.com/pin/756182593724665054/", "dom": "", "user": "gabriellaistired"}, {"id": "brand-09", "cat": "brand", "name": "Florea · 한 줄로 이어진 꽃 심볼", "why": "줄기와 잎이 한 줄로 이어진 흑백 심볼이라, 작게 줄여도 잘 보이는 앱 아이콘 후보가 돼요.", "take": ["한 줄 드로잉 심볼", "흑백 대비"], "plan": "심볼 · 앱 아이콘", "tags": ["심볼", "흑백"], "url": "https://www.pinterest.com/pin/557390891405468733/", "dom": "joseantoniojimenez.es", "user": "joseantoniojimenez__"}, {"id": "brand-10", "cat": "brand", "name": "FLOWER · 굵은 워드마크", "why": "굵은 글자 중 O 하나만 꽃으로 바꿔서, 29CM처럼 깔끔한 워드마크를 만드는 방법을 보여 줘요.", "take": ["한 글자만 바꾸기", "굵은 산세리프"], "plan": "워드마크", "tags": ["타이포", "로고"], "url": "https://www.pinterest.com/pin/663295851404425491/", "dom": "", "user": "qashidiq"}, {"id": "brand-11", "cat": "brand", "name": "Florist · 가위가 된 꽃", "why": "가위 손잡이가 꽃이 된 로고라서, \"실습에서 잘라 낸 꽃\"이라는 화개장터의 출발점을 그림 하나로 말해 줘요.", "take": ["실습 도구 + 꽃", "초록 + 빨강"], "plan": "로고 아이디어 · 실습", "tags": ["로고", "스토리"], "url": "https://www.pinterest.com/pin/406731410084442641/", "dom": "dribbble.com", "user": "vapotexstylcrea"}];
+const CATS=[
+  {k:'ui',n:'앱 UI/UX',d:'오늘의 꽃 · 시간 칩 · 상태 배지 · 바텀시트',b:['번호 상품과 상태 배지 (판매중 → 받음)','2주 띠와 시간 칩으로 픽업 약속','알림은 "이 날 알림 받기" 누를 때만','로그인 · 필터 · 신고는 바텀시트로']},
+  {k:'brand',n:'브랜딩',d:'흑백 바탕 · 적은 색 · 꽃이 된 글자',b:['꽃 사진이 주인공, 브랜드 색은 적게','"장터"와 "실습"을 상징으로','꽃 나오는 날 공지 포스터','크리스마스 픽업 · 졸업 시즌']},
+  {k:'image',n:'이미지',d:'상품 사진 기준 · 장면 사진 · 일러스트',b:['판매 사진은 같은 배경 · 같은 각도','받음 상태는 사진을 흐리게','받는 순간을 보여 주는 장면 사진','빈 화면 · 로딩용 꽃 일러스트']},
+  {k:'flower',n:'꽃',d:'작게 · 싸게 · 한 송이부터',b:['중앙 가격 7,000원대 작은 다발','졸업 · 어버이날 선물 크기','12/21 크리스마스 픽업 상품','메시지 카드 · 포장 옵션']}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/i.test(u.trim())?u.trim():'';
+const safeId=s=>typeof s==='string'&&/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(s)?s:'';
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const CATKEYS=CATS.map(c=>c.k);
+
+let cur='all',q='',shown=[],idx=-1;
+let rows=new Map();       // db 문서: id -> data
+let db=null,assets=null,canWrite=false;
+
+/* ── 데이터 합치기: 처음 넣은 카드 + 저장소의 수정 · 새 카드 ── */
+function staticSrc(c){return 'Pinterest · @'+c.user+(c.dom?' · '+c.dom:'')}
+function merged(){
+  const out=[];
+  for(const s of STATIC){
+    const o=rows.get(s.id);
+    if(o&&o.deleted===true)continue;
+    const c={...s,src:staticSrc(s),img:'images/'+s.id+'.jpg',mine:false,edited:false};
+    if(o){
+      if(CATKEYS.includes(o.cat))c.cat=o.cat;
+      if(typeof o.why==='string')c.why=str(o.why,90);
+      if(typeof o.name==='string')c.name=str(o.name,60);
+      if(typeof o.src==='string')c.src=str(o.src,120);
+      if(typeof o.url==='string')c.url=safeUrl(o.url);
+      const a=safeId(o.asset);if(a)c.img='/_blob/'+a;
+      c.edited=true;
+    }
+    out.push(c);
+  }
+  const mine=[];
+  for(const [id,o] of rows){
+    if(STATIC.some(s=>s.id===id)||o.deleted===true||o.kind!=='new')continue;
+    const a=safeId(o.asset);if(!a||!CATKEYS.includes(o.cat))continue;
+    mine.push({id,cat:o.cat,name:str(o.name,60),why:str(o.why,90),src:str(o.src,120),url:safeUrl(o.url),img:'/_blob/'+a,asset:a,mine:true,take:[],plan:'',tags:[],created:typeof o.created==='number'?o.created:0});
+  }
+  mine.sort((a,b)=>b.created-a.created);
+  return [...mine,...out];
+}
+let CARDS=merged();
+
+/* ── 그리기 ── */
+function renderTop(){
+  $('#total').textContent='레퍼런스 '+CARDS.length;
+  $('#brief').innerHTML=CATS.map(c=>`<div><h3>${c.n}<span class="num">${CARDS.filter(x=>x.cat===c.k).length}</span></h3><ul>${c.b.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  const list=[{k:'all',n:'전체',c:CARDS.length},...CATS.map(c=>({k:c.k,n:c.n,c:CARDS.filter(x=>x.cat===c.k).length}))];
+  const had=document.activeElement&&document.activeElement.id==='q';
+  $('#tabs').innerHTML=list.map(t=>`<button class="tab" role="tab" type="button" data-cat="${t.k}" aria-selected="${t.k===cur}">${t.n}<b class="num">${t.c}</b></button>`).join('')+
+    `<label class="search"><span class="sr">레퍼런스 찾기</span><input id="q" type="search" placeholder="이름 · 이유 · 출처로 찾기" value="${esc(q)}"></label>`;
+  $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+  if(had){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+function match(c){if(!q)return true;const t=(c.name+' '+c.why+' '+c.plan+' '+c.src+' '+c.tags.join(' ')+' '+c.take.join(' ')).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>t.includes(w))}
+function numOf(c){return c.mine?'':c.id.split('-')[1]}
+function card(c,i){
+  const title=c.name||c.src||'제목 없음';
+  return `<button class="card" type="button" data-i="${i}" aria-label="${esc(title)} 자세히 보기">
+    <div class="thumb"><img src="${esc(c.img)}" alt="" loading="lazy">${c.mine?'':`<span class="no num">${numOf(c)}</span>`}${c.mine?'<span class="mine">직접 올림</span>':''}</div>
+    <div class="meta"><span>${c.mine?'출처':'Pinterest'}</span><span>${esc(c.mine?c.src:(c.dom||'@'+c.user))}</span></div>
+    <p class="name">${esc(title)}</p>
+    <p class="why">${esc(c.why)}</p>
+    ${c.plan?`<p class="plan">${esc(c.plan)}</p>`:''}
+    ${c.tags.length?`<div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+  </button>`;
+}
+function render(){
+  CARDS=merged();renderTop();
+  shown=[];let h='';
+  for(const c of CATS){
+    if(cur!=='all'&&cur!==c.k)continue;
+    const list=CARDS.filter(x=>x.cat===c.k&&match(x));
+    if(!list.length){
+      if(!q)h+=`<section class="sec"><div class="sec-head"><h2>${c.n}</h2><span class="c num">0</span><p>${esc(c.d)}</p></div><div class="empty"><p>아직 비어 있어요. 스크린샷을 붙여 넣어 첫 레퍼런스를 올려 보세요.</p>${canWrite?`<button type="button" class="btn black" data-add="${c.k}">+ ${c.n} 레퍼런스 올리기</button>`:''}</div></section>`;
+      continue;
+    }
+    const start=shown.length;shown.push(...list);
+    h+=`<section class="sec"><div class="sec-head"><h2>${c.n}</h2><span class="c num">${list.length}</span><p>${esc(c.d)}</p></div><div class="grid">${list.map((x,j)=>card(x,start+j)).join('')}</div></section>`;
+  }
+  $('#main').innerHTML=h||`<p class="empty">찾는 레퍼런스가 없어요. 다른 단어로 찾아보세요.</p>`;
+  if($('#dlg').open&&idx>=0){const id=$('#dlg').dataset.id;const j=shown.findIndex(x=>x.id===id);if(j<0)$('#dlg').close();else openDetail(j)}
+}
+
+/* ── 상세 ── */
+function openDetail(i){
+  idx=i;const c=shown[i];const cat=CATS.find(x=>x.k===c.cat);
+  const title=c.name||c.src||'제목 없음';
+  $('#dlg').dataset.id=c.id;
+  $('#d-content').innerHTML=`<div class="d-img${c.mine||c.asset||c.img.startsWith('/_blob/')?' big':''}"><img src="${esc(c.img)}" alt="${esc(title)}"></div>
+  <div class="d-body">
+    <p class="eyebrow">${cat.n}${c.mine?' · 직접 올림':' · '+numOf(c)}${c.edited?' · 수정됨':''}</p>
+    <h2 id="d-title">${esc(title)}</h2>
+    ${canWrite?`<div class="d-edit"><button type="button" class="link" id="edit">수정하기</button></div>`:''}
+    <div class="blk"><h4>뽑은 이유</h4><p>${esc(c.why)||'—'}</p></div>
+    ${c.take.length?`<div class="blk"><h4>가져올 것</h4><ol>${c.take.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}
+    ${c.plan?`<div class="blk"><h4>기획서에서 쓰는 곳</h4><p>${esc(c.plan)}</p></div>`:''}
+    <div class="blk"><h4>출처</h4><p class="src">${esc(c.src)||'—'}</p></div>
+    ${c.url?`<a class="btn black wide go" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">원본 보기 ↗</a>`:''}
+  </div>`;
+  $('#prev').disabled=i===0;$('#next').disabled=i===shown.length-1;
+  if(!$('#dlg').open)$('#dlg').showModal();
+  const e=$('#edit');if(e)e.onclick=()=>{$('#dlg').close();openForm(c)};
+}
+
+/* ── 올리기 · 수정 폼 ── */
+let fCard=null,fBlob=null,fPreview='',busy=false,delArmed=false;
+$('#f-cats').innerHTML=CATS.map(c=>`<label><input type="radio" name="cat" value="${c.k}"><span>${c.n}</span></label>`).join('');
+function setPreview(src){
+  const d=$('#drop');
+  d.querySelector('img')?.remove();
+  if(src){const im=document.createElement('img');im.src=src;im.alt='올릴 사진 미리 보기';d.appendChild(im);d.classList.add('has');$('#drop-acts').hidden=false}
+  else{d.classList.remove('has');$('#drop-acts').hidden=true}
+}
+function openForm(c,presetCat,blob){
+  fCard=c||null;fBlob=null;delArmed=false;
+  if(fPreview){URL.revokeObjectURL(fPreview);fPreview=''}
+  $('#f-title').textContent=c?'레퍼런스 수정':'레퍼런스 올리기';
+  $('#save').textContent=c?'저장하기':'올리기';
+  $('#f-err').textContent='';
+  $('#f-why').value=c?c.why:'';$('#f-src').value=c?c.src:'';$('#f-url').value=c?c.url:'';$('#f-name').value=c?c.name:'';
+  const cat=c?c.cat:(presetCat||(cur!=='all'?cur:''));
+  document.querySelectorAll('#f-cats input').forEach(r=>r.checked=r.value===cat);
+  setPreview(c?c.img:'');
+  $('#f-del').hidden=!c;$('#del').textContent='이 레퍼런스 삭제';
+  updCount();
+  if(!$('#form').open)$('#form').showModal();
+  if(blob)takeImage(blob);
+}
+function updCount(){$('#why-n').textContent=$('#f-why').value.length+'/90'}
+$('#f-why').addEventListener('input',updCount);
+function takeImage(file){
+  if(!file||!/^image\//.test(file.type)){$('#f-err').textContent='이미지 파일만 올릴 수 있어요.';return}
+  if(file.size>20*1024*1024){$('#f-err').textContent='20MB보다 작은 사진만 올릴 수 있어요.';return}
+  fBlob=file;$('#f-err').textContent='';
+  if(fPreview)URL.revokeObjectURL(fPreview);
+  fPreview=URL.createObjectURL(file);setPreview(fPreview);
+}
+$('#drop').addEventListener('click',()=>$('#file').click());
+$('#re-pick').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',e=>{takeImage(e.target.files[0]);e.target.value=''});
+['dragenter','dragover'].forEach(t=>$('#drop').addEventListener(t,e=>{e.preventDefault();$('#drop').classList.add('on')}));
+['dragleave','drop'].forEach(t=>$('#drop').addEventListener(t,e=>{e.preventDefault();$('#drop').classList.remove('on')}));
+$('#drop').addEventListener('drop',e=>takeImage(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{
+  const items=[...(e.clipboardData?.items||[])];const it=items.find(x=>x.kind==='file'&&/^image\//.test(x.type));
+  if(!it)return;
+  const f=it.getAsFile();if(!f)return;
+  if($('#form').open){e.preventDefault();takeImage(f);return}
+  if(!canWrite){toast('이 보드에 올릴 수 있는 권한이 없어요.');return}
+  if($('#dlg').open)$('#dlg').close();
+  e.preventDefault();openForm(null,null,f);
+});
+
+/* 사진 줄이기: 긴 변 1400px, JPEG */
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file);
+    const s=Math.min(1,1400/Math.max(bmp.width,bmp.height));
+    const w=Math.round(bmp.width*s),h=Math.round(bmp.height*s);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
+    const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.88));
+    return b||file;
+  }catch(_){return file}
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const cat=document.querySelector('#f-cats input:checked')?.value||'';
+  const why=$('#f-why').value.trim(),src=$('#f-src').value.trim(),urlIn=$('#f-url').value.trim(),name=$('#f-name').value.trim();
+  const err=t=>{$('#f-err').textContent=t};
+  if(!fCard&&!fBlob)return err('사진을 붙여 넣거나 골라 주세요.');
+  if(!cat)return err('카테고리를 골라 주세요.');
+  if(!why)return err('뽑은 이유를 한 줄로 적어 주세요.');
+  if(!src)return err('출처를 적어 주세요.');
+  if(urlIn&&!safeUrl(urlIn))return err('원본 링크는 https:// 로 시작해야 해요.');
+  if(!db)return err('지금은 저장할 수 없어요. 잠시 뒤 다시 해 주세요.');
+  busy=true;$('#save').disabled=true;$('#save').textContent='저장하는 중…';
+  try{
+    let asset='';
+    if(fBlob){
+      if(!assets)throw {code:'no_assets'};
+      const up=await assets.upload(await shrink(fBlob));
+      asset=up.id;
+    }
+    const body={cat,why,src,url:safeUrl(urlIn),name,updated:Date.now()};
+    if(fCard&&!fCard.mine){
+      const prev=rows.get(fCard.id)||{};
+      if(asset)body.asset=asset;else if(safeId(prev.asset))body.asset=prev.asset;
+      body.kind='edit';
+      await db.collection('refs').doc(fCard.id).set(body);
+    }else if(fCard&&fCard.mine){
+      body.asset=asset||fCard.asset;body.kind='new';body.created=fCard.created||Date.now();
+      await db.collection('refs').doc(fCard.id).set(body);
+    }else{
+      body.asset=asset;body.kind='new';body.created=Date.now();
+      await db.collection('refs').doc('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(body);
+    }
+    $('#form').close();toast(fCard?'수정했어요.':'올렸어요.');
+    if(!fCard&&cur!=='all'&&cur!==cat){cur=cat}
+  }catch(x){
+    const c=x&&x.code;
+    err(c==='no_assets'?'사진을 올릴 권한이 없어요. 보드 주인에게 편집 권한을 받아 주세요.':c==='quota_exceeded'?'저장 공간이 가득 찼어요. 쓰지 않는 레퍼런스를 지운 뒤 다시 해 주세요.':c==='invalid_argument'?'이 보드에 저장할 권한이 없어요.':'저장하지 못했어요. 잠시 뒤 다시 해 주세요.');
+  }finally{busy=false;$('#save').disabled=false;$('#save').textContent=fCard?'저장하기':'올리기'}
+});
+$('#del').addEventListener('click',async()=>{
+  if(!fCard||busy)return;
+  if(!delArmed){delArmed=true;$('#del').textContent='한 번 더 누르면 삭제돼요';return}
+  busy=true;
+  try{
+    if(fCard.mine){await db.collection('refs').doc(fCard.id).delete();if(assets&&fCard.asset){try{await assets.delete(fCard.asset)}catch(_){}}}
+    else{await db.collection('refs').doc(fCard.id).set({deleted:true,kind:'edit',updated:Date.now()})}
+    $('#form').close();toast('삭제했어요.');
+  }catch(_){$('#f-err').textContent='삭제하지 못했어요. 잠시 뒤 다시 해 주세요.'}
+  finally{busy=false}
+});
+$('#form').addEventListener('close',()=>{if(fPreview){URL.revokeObjectURL(fPreview);fPreview=''}});
+
+/* ── 공통 ── */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+document.addEventListener('click',e=>{
+  const cl=e.target.closest('[data-close]');if(cl){$('#'+cl.dataset.close).close();return}
+  const t=e.target.closest('[data-cat]');if(t){cur=t.dataset.cat;render();window.scrollTo({top:$('#main').offsetTop-110});return}
+  const a=e.target.closest('[data-add]');if(a){openForm(null,a.dataset.add);return}
+  const c=e.target.closest('.card');if(c){openDetail(+c.dataset.i)}
+});
+$('#add').onclick=()=>openForm(null);
+$('#prev').onclick=()=>idx>0&&openDetail(idx-1);
+$('#next').onclick=()=>idx<shown.length-1&&openDetail(idx+1);
+['dlg','form'].forEach(id=>$('#'+id).addEventListener('click',e=>{if(e.target===$('#'+id))$('#'+id).close()}));
+document.addEventListener('keydown',e=>{if(!$('#dlg').open)return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+render();
+
+/* ── 저장소 연결 ── */
+(async()=>{
+  const notice=t=>{const n=$('#notice');n.textContent=t;n.hidden=!t};
+  try{
+    if(!window.claude||typeof window.claude.use!=='function'){notice('이 주소에서는 처음 넣은 레퍼런스만 볼 수 있어요. 직접 올리기 · 수정은 Claude 보드(https://claude.ai/artifact/Y82ft1C8aptShzLpdkRze5)에서 해 주세요.');return}
+    db=await window.claude.use('db');
+    if(!db){notice('지금은 처음 넣은 레퍼런스만 보여요. 로그인하면 직접 올린 레퍼런스도 보이고 올릴 수 있어요.');return}
+    const user=await window.claude.use('user');
+    assets=await window.claude.use('assets');
+    let w=null;try{w=user?await user.can('data.write'):null}catch(_){w=null}
+    canWrite=w!==false;
+    $('#add').hidden=!canWrite;
+    let timer=setTimeout(()=>notice('저장된 레퍼런스를 아직 불러오지 못했어요. 잠시 기다려 주세요.'),10000);
+    db.collection('refs').onSnapshot(snap=>{
+      const m=new Map();for(const d of snap.docs){const v=d.data();if(v&&typeof v==='object')m.set(d.id,v)}
+      rows=m;render();
+      if(!snap.metadata.fromCache){clearTimeout(timer);notice('')}
+    },err=>{clearTimeout(timer);notice('저장된 레퍼런스를 불러오지 못했어요. 페이지를 다시 열어 주세요.')});
+    render();
+  }catch(_){notice('지금은 처음 넣은 레퍼런스만 보여요.')}
+})();
+</script>
+</body>
+</html>
